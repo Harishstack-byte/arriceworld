@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AR Rice World — Loading…</title>
+    <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+    <meta name="description"
+        content="AR Rice World — Premium rice varieties from Chinnakadaivedhi, Salem, Tamil Nadu." />
+    <style>
+        :root {
+            --primary: #173D2B;
+            --primary-light: #294E3B;
+            --accent: #D5A447;
+            --accent-soft: #FFEED8;
+            --surface: #FFFCF5;
+            --text: #173D2B;
+            --muted: #5D6056;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 50% 42%, rgba(213, 164, 71, 0.14) 0%, rgba(255, 252, 245, 0) 58%),
+                var(--surface);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        .loader-screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 24px;
+            text-align: center;
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+
+        .loader-screen.fade-out {
+            opacity: 0;
+            transform: scale(1.02);
+            pointer-events: none;
+        }
+
+        .logo-wrap {
+            position: relative;
+            width: 108px;
+            height: 108px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spinner-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2.5px solid rgba(213, 164, 71, 0.22);
+            border-top-color: var(--accent);
+            border-right-color: var(--primary);
+            animation: spin 1.15s linear infinite;
+        }
+
+        .brand-logo {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            box-shadow: 0 10px 28px rgba(23, 61, 43, 0.16);
+            animation: breathe 2s ease-in-out infinite;
+        }
+
+        .brand-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(26px, 5vw, 34px);
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            color: var(--primary);
+            line-height: 1.15;
+        }
+
+        .brand-sub {
+            margin-top: 6px;
+            font-size: 13px;
+            letter-spacing: 0.4px;
+            color: var(--muted);
+        }
+
+        .progress-track {
+            width: min(260px, 76vw);
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(23, 61, 43, 0.1);
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 55%, var(--accent) 100%);
+            animation: fillProgress 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .loading-text {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: var(--primary-light);
+            opacity: 0.85;
+        }
+
+        .fallback {
+            position: fixed;
+            bottom: 24px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .fallback a {
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes breathe {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.045);
+            }
+        }
+
+        @keyframes fillProgress {
+            from {
+                width: 0%;
+            }
+
+            to {
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .spinner-ring,
+            .brand-logo {
+                animation: none;
+            }
+
+            .progress-bar {
+                animation-duration: 0.4s;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="loader-screen" id="loader-screen" aria-live="polite" aria-label="Loading AR Rice World">
+        <div class="logo-wrap">
+            <div class="spinner-ring" aria-hidden="true"></div>
+            <img src="assets/logo.svg" alt="AR Rice World logo" class="brand-logo" />
+        </div>
+
+        <div>
+            <h1 class="brand-title">AR Rice World</h1>
+            <p class="brand-sub">Salem, Tamil Nadu &bull; Pure Goodness. Naturally Yours.</p>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+            aria-label="Loading storefront">
+            <div class="progress-bar"></div>
+        </div>
+
+        <span class="loading-text" id="loading-text">Preparing Fresh Harvest…</span>
+    </main>
+
+    <noscript>
+        <p class="fallback">
+            Continue to <a href="pages/home.html">AR Rice World Home</a>
+        </p>
+    </noscript>
+
+    <script>
+        (function () {
+            var target = 'pages/home.html';
+            var screen = document.getElementById('loader-screen');
+            var label = document.getElementById('loading-text');
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var duration = reduced ? 350 : 1450;
+
+            if (!navigator.onLine) {
+                if (label) label.textContent = 'No Internet Connection…';
+                setTimeout(function () {
+                    window.location.replace('offline.html');
+                }, 450);
+                return;
+            }
+
+            window.addEventListener('offline', function () {
+                window.location.replace('offline.html');
+            });
+
+            if (!reduced) {
+                setTimeout(function () {
+                    if (label) label.textContent = 'Welcome to AR Rice World';
+                }, 900);
+            }
+
+            setTimeout(function () {
+                if (screen) screen.classList.add('fade-out');
+                setTimeout(function () {
+                    window.location.replace(target);
+                }, 380);
+            }, duration);
+        })();
+    </script>
+</body>
+
+</html>
